@@ -557,5 +557,178 @@
   setMode('login');
   if (isLoggedIn()) show(location.hash === '#bac' ? 'bac' : 'store');
 </script>
+  <!-- مساعد Motso الذكي -->
+<style>
+  #motso-ai-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    background: #1d6bff;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(29, 107, 255, 0.4);
+  }
+  #motso-ai-box {
+    display: none;
+    position: fixed;
+    bottom: 78px;
+    left: 20px;
+    width: 320px;
+    max-width: calc(100vw - 40px);
+    height: 410px;
+    background: #07132b;
+    color: #e8eefc;
+    border: 1px solid rgba(76, 200, 255, 0.35);
+    border-radius: 16px;
+    z-index: 9999;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+  #motso-ai-header {
+    background: #0d234d;
+    padding: 12px 14px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #motso-ai-messages {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .motso-msg {
+    padding: 9px 12px;
+    border-radius: 12px;
+    max-width: 85%;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .motso-user {
+    background: #1d6bff;
+    color: #fff;
+    align-self: flex-start;
+  }
+  .motso-bot {
+    background: #132c5c;
+    color: #e8eefc;
+    align-self: flex-end;
+  }
+  #motso-ai-form {
+    display: flex;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  #motso-ai-input {
+    flex: 1;
+    border: none;
+    background: #040c1c;
+    color: #fff;
+    padding: 10px 12px;
+    outline: none;
+    font-size: 13px;
+  }
+  #motso-ai-send {
+    background: #1d6bff;
+    color: #fff;
+    border: none;
+    padding: 0 14px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+</style>
+
+<button id="motso-ai-btn" type="button">مساعد Motso</button>
+
+<div id="motso-ai-box">
+  <div id="motso-ai-header">
+    <span>مساعد Motso الذكي</span>
+    <button id="motso-ai-close" type="button" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div id="motso-ai-messages">
+    <div class="motso-msg motso-bot">مرحباً بك في Motso! اسألني عن دروس البكالوريا أو كيفية استخدام الموقع.</div>
+  </div>
+  <form id="motso-ai-form">
+    <input id="motso-ai-input" type="text" placeholder="اكتب سؤالك هنا..." required />
+    <button id="motso-ai-send" type="submit">إرسال</button>
+  </form>
+</div>
+
+<script>
+  (function () {
+    const WORKER_URL = "https://motso-ai-proxy.tanjirosan567.workers.dev";
+    const SYSTEM_PROMPT =
+      "أنت مساعد ذكي داخل منصة Motso. ساعد المستخدم في مراجعة دروس البكالوريا وفهم المفاهيم العلمية والرياضية والأدبية، وأرشده لاستخدام تطبيقات وميزات Motso بأسلوب واضح ومختصر.";
+
+    const btn = document.getElementById("motso-ai-btn");
+    const box = document.getElementById("motso-ai-box");
+    const closeBtn = document.getElementById("motso-ai-close");
+    const form = document.getElementById("motso-ai-form");
+    const input = document.getElementById("motso-ai-input");
+    const messagesEl = document.getElementById("motso-ai-messages");
+
+    const history = [];
+
+    btn.addEventListener("click", () => {
+      box.style.display = box.style.display === "flex" ? "none" : "flex";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      box.style.display = "none";
+    });
+
+    function addBubble(text, role) {
+      const div = document.createElement("div");
+      div.className = "motso-msg " + (role === "user" ? "motso-user" : "motso-bot");
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addBubble(text, "user");
+      history.push({ role: "user", content: text });
+      input.value = "";
+
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "motso-msg motso-bot";
+      loadingDiv.textContent = "جاري التفكير...";
+      messagesEl.appendChild(loadingDiv);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: SYSTEM_PROMPT,
+            messages: history
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply || "تعذر الحصول على رد الآن.";
+        loadingDiv.textContent = reply;
+        history.push({ role: "assistant", content: reply });
+      } catch (err) {
+        loadingDiv.textContent = "حدث خطأ في الاتصال بالمساعد.";
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+  })();
+</script>
 </body>
 </html>
