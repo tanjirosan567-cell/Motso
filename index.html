@@ -10,9 +10,6 @@
 <meta name="google-site-verification" content="f-DmDzuLLeIu2IkZQKYFFJypwrLYTZUVYzEBAYubyTk" />
 
 <style>
-  /* ==============================
-     CSS: الشكل والألوان (للموقع كله)
-     ============================== */
   :root {
     --blue: #1d6bff;
     --blue-light: #4c8dff;
@@ -29,13 +26,40 @@
     background-image: radial-gradient(circle at 100% 0%,
       #0a47d1 0%, #02299a 18%, #00155e 38%, #000626 65%, #00010d 100%);
     background-attachment: fixed;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  /* كل واجهة مخفية، والواجهة الحالية فقط تظهر */
+  /* السماح بالكتابة داخل الحقول فقط */
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* طبقة حماية عند محاولة التقاط الشاشة أو مغادرة الصفحة */
+  #motso-privacy-shield {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: #02081a;
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+  body.motso-shield-on #motso-privacy-shield {
+    display: flex;
+  }
+
   .view { display: none; min-height: 100vh; }
   .view.active { display: block; }
 
-  /* ----- أزرار عامة ----- */
   .btn {
     font: inherit; font-weight: bold; color: #fff; cursor: pointer;
     background: var(--blue); border: none; border-radius: 999px;
@@ -46,7 +70,6 @@
   .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .top-btn { position: absolute; top: 14px; left: 14px; font-size: .85rem; padding: 8px 16px; }
 
-  /* ----- الواجهة 1: الترحيب ----- */
   #welcome.active, #auth.active {
     display: flex; align-items: center; justify-content: center;
     padding: 24px; text-align: center;
@@ -55,7 +78,6 @@
   .welcome-box h2 { font-size: 1.4rem; margin-top: 18px; }
   .welcome-box p { color: var(--muted); margin: 10px 0 28px; line-height: 1.9; }
 
-  /* ----- الواجهة 2: الدخول والتسجيل ----- */
   .auth-card {
     width: 100%; max-width: 380px; padding: 24px 22px; text-align: right;
     border-radius: 18px;
@@ -88,7 +110,6 @@
     background: none; border: none; cursor: pointer; text-decoration: underline;
   }
 
-  /* ----- رأس الصفحات (المتجر وبكالوريوس) ----- */
   header { padding: 40px 20px 56px; text-align: center; position: relative; }
   header h1 { font-size: 2.2rem; color: #fff; direction: ltr; }
   header p { margin-top: 8px; color: var(--muted); }
@@ -104,7 +125,6 @@
 
   main { max-width: 960px; margin: 32px auto; padding: 0 16px; }
 
-  /* ----- المتجر: بطاقات التطبيقات ----- */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
   .app {
     background: linear-gradient(160deg, #13295c, #0a1838 70%, #060f26);
@@ -134,7 +154,6 @@
   .note { max-width: 960px; margin: 0 auto 8px; padding: 0 16px; color: var(--muted); font-size: .85rem; text-align: center; }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; }
 
-  /* ----- تطبيق بكالوريوس: المواد والامتحانات ----- */
   .chips { max-width: 760px; margin: 20px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .chip {
     font: inherit; color: var(--text); cursor: pointer; padding: 8px 16px; border-radius: 999px;
@@ -165,9 +184,12 @@
 
 <body>
 
-<!-- ==============================
-     HTML: الواجهات الأربع في ملف واحد
-     ============================== -->
+<div id="motso-privacy-shield">
+  <div>
+    <strong>حماية محتوى Motso</strong><br>
+    يُرجى البقاء داخل نافذة التطبيق؛ يُمنع نسخ المحتوى أو محاولة التقاط الشاشة.
+  </div>
+</div>
 
 <!-- الواجهة 1: الترحيب -->
 <section class="view active" id="welcome">
@@ -252,20 +274,11 @@
 
 <script>
   // ============================================================
-  //  (1) تطبيقاتك وملفاتك في المتجر
-  //  لكل عنصر انسخ هذا القالب من { إلى } مع الفاصلة بعده:
-  //
-  //  {
-  //    name:    "الاسم",
-  //    desc:    "وصف قصير",
-  //    version: "1.0",
-  //    size:    "5 MB",
-  //    icon:    "",                // رابط الأيقونة، أو "" لتظهر أول حرف
-  //    link:    "myapp.apk"        // APK فيظهر زر تحميل، أو أي ملف/رابط فيظهر زر فتح
-  //  },
-  //
-  //  أما تطبيق بكالوريوس فيفتح داخل الموقع نفسه، ولذلك له حقل view بدل link.
+  //  إعدادات قاعدة البيانات (Google Apps Script) والحد الأقصى (50)
   // ============================================================
+  var SHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwW7Q0MmSfwWDla3Su6PrY8hRwMB_6T0DH3kDSBBlaS5cnG0_zv029Ij-fyQPVJCvIzDQ/exec";
+  var MAX_USERS = 50;
+
   var apps = [
     {
       name: "بكالوريوس",
@@ -274,40 +287,20 @@
       size: "تطبيق ويب",
       icon: "",
       view: "bac"
-    }, 
+    },
     {
-  name: "Motso",
-  desc: "افتح متجر Motso Applications من هاتفك.",
-  version: "1.0",
-  size: "5.93 MB",
-  icon: "",
-  link:"Motso (3).apk"
-},
-    // أضف التالي هنا
+      name: "Motso",
+      desc: "افتح متجر Motso Applications من هاتفك.",
+      version: "1.0",
+      size: "5.93 MB",
+      icon: "",
+      link: "Motso (3).apk"
+    }
   ];
 
-  // ============================================================
-  //  (2) مواد بكالوريوس: هذه أزرار الاختيار
-  // ============================================================
   var subjects = ["فيزياء", "رياضيات", "SVT", "فلسفة", "إنجليزية"];
 
-  // ============================================================
-  //  (3) امتحانات بكالوريوس: انسخ هذا القالب لكل امتحان مع فاصلة بعده
-  //
-  //  {
-  //    subject: "رياضيات",             // تطابق إحدى المواد أعلاه حرفيًا
-  //    year:    "2025",
-  //    stream:  "علوم تجريبية",        // الشعبة (اختياري، اتركها "" إن لم تردها)
-  //    file:    "bac/math-2025.pdf"    // مسار الملف المرفوع في المستودع
-  //  },
-  // ============================================================
-  var exams = [
-    // أضف امتحانك الأول هنا
-  ];
-
-  // ============================================================
-  //  ما بعد هذا السطر لا تحتاج إلى تعديله
-  // ============================================================
+  var exams = [];
 
   // ---------- التنقل بين الواجهات ----------
   var views = ['welcome', 'auth', 'store', 'bac'];
@@ -328,8 +321,7 @@
     return d.innerHTML;
   }
 
-  // ---------- حفظ المستخدمين في هذا المتصفح ----------
-  // لا يوجد خادم، فالحسابات تُحفظ في متصفح كل شخص على جهازه (الكود يُحفظ مشفّرًا)
+  // ---------- حفظ المستخدمين في هذا المتصفح + إرسال السجل إلى Google Sheet ----------
   function loadUsers() {
     try { return JSON.parse(localStorage.getItem('motso_users') || '{}'); }
     catch (e) { return null; }
@@ -345,7 +337,22 @@
     try { v ? sessionStorage.setItem('motso_in', '1') : sessionStorage.removeItem('motso_in'); } catch (e) {}
   }
 
-  // تشفير الكود (SHA-256) حتى لا يُحفظ مكتوبًا كما هو
+  // إرسال بيانات الدخول/التسجيل إلى Google Apps Script لتتبع الداخلين والالتزام بحد 50
+  function logAccessToSheet(email, action) {
+    if (!SHEET_SCRIPT_URL) return;
+    fetch(SHEET_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: email,
+        action: action,
+        maxUsers: MAX_USERS,
+        date: new Date().toLocaleString("ar-MA")
+      })
+    }).catch(function () {});
+  }
+
   async function hashCode(email, code) {
     var text = email + ':' + code;
     if (window.crypto && crypto.subtle) {
@@ -413,24 +420,35 @@
     if (users === null) { say('المتصفح لا يسمح بحفظ الحساب. جرّب خارج وضع التصفح الخفي.', 'error'); return; }
     if (!validGmail(email)) { say('اكتب بريد Gmail صحيحًا، مثل name@gmail.com', 'error'); emailBox.focus(); return; }
 
+    var currentTotalUsers = Object.keys(users).length;
+
     if (mode === 'register') {
       if (users[email]) { setMode('login'); say('هذا البريد مسجّل. أدخل الكود الخاص بك.', 'error'); return; }
+      if (currentTotalUsers >= MAX_USERS) { say('تم الوصول إلى الحد الأقصى (' + MAX_USERS + ' مستخدماً).', 'error'); return; }
       if (code.length < 4) { say('الكود قصير. اكتب 4 أحرف أو أرقام على الأقل.', 'error'); codeBox.focus(); return; }
       if (code !== code2Box.value) { say('الكودان غير متطابقين.', 'error'); code2Box.focus(); return; }
 
       users[email] = await hashCode(email, code);
       if (!saveUsers(users)) { say('تعذّر حفظ الحساب في هذا المتصفح.', 'error'); return; }
+      logAccessToSheet(email, 'register');
       enter();
       return;
     }
 
-    // وضع الدخول
-    if (!users[email]) { setMode('register'); say('هذا البريد غير مسجّل. أنشئ حسابًا جديدًا واختر كودك.', 'error'); return; }
+    if (!users[email]) {
+      if (currentTotalUsers >= MAX_USERS) {
+        say('تم الوصول إلى الحد الأقصى (' + MAX_USERS + ' مستخدماً) ولا يمكن فتح حسابات جديدة.', 'error');
+        return;
+      }
+      setMode('register');
+      say('هذا البريد غير مسجّل. أنشئ حسابًا جديدًا واختر كودك.', 'error');
+      return;
+    }
     if (users[email] !== await hashCode(email, code)) { say('الكود غير صحيح.', 'error'); codeBox.focus(); return; }
+    logAccessToSheet(email, 'login');
     enter();
   });
 
-  // نسيت الكود: يحذف الحساب من هذا الجهاز ليُنشأ من جديد
   forgotBtn.addEventListener('click', function () {
     var email = emailBox.value.trim().toLowerCase();
     var users = loadUsers() || {};
@@ -502,7 +520,7 @@
   var list = document.getElementById('list');
   var bacEmpty = document.getElementById('bacEmpty');
   var bacSearch = document.getElementById('bacSearch');
-  var current = '';   // المادة المختارة ('' تعني الكل)
+  var current = '';
 
   function kind(file) { return /\.pdf$/i.test(file || '') ? 'PDF' : 'صورة'; }
 
@@ -550,6 +568,35 @@
   bacSearch.addEventListener('input', renderExams);
   document.getElementById('bacBack').addEventListener('click', function () { show('store'); });
 
+  // ---------- الحد من النسخ ومحاولة لقطات الشاشة على الويب ----------
+  document.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+  });
+
+  document.addEventListener('copy', function (e) {
+    e.preventDefault();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'PrintScreen' || (e.ctrlKey && (e.key === 's' || e.key === 'u' || e.key === 'p'))) {
+      e.preventDefault();
+      document.body.classList.add('motso-shield-on');
+      setTimeout(function () {
+        document.body.classList.remove('motso-shield-on');
+      }, 2000);
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      document.body.classList.add('motso-shield-on');
+    } else {
+      setTimeout(function () {
+        document.body.classList.remove('motso-shield-on');
+      }, 400);
+    }
+  });
+
   // ---------- التشغيل ----------
   renderStore();
   drawChips();
@@ -557,7 +604,8 @@
   setMode('login');
   if (isLoggedIn()) show(location.hash === '#bac' ? 'bac' : 'store');
 </script>
-  <!-- مساعد Motso الذكي -->
+
+<!-- مساعد Motso الذكي -->
 <style>
   #motso-ai-btn {
     position: fixed;
