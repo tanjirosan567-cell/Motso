@@ -1,0 +1,22 @@
+{
+  "name": "Motso Applications",
+  "short_name": "Motso",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#00010d",
+  "theme_color": "#02299a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/1d6bff/ffffff?text=M",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/1d6bff/ffffff?text=M",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
