@@ -8,6 +8,8 @@
 <meta property="og:title" content="Motso Applications">
 <meta property="og:description" content="متجر لتحميل تطبيقات أندرويد من مكان واحد.">
 <meta name="google-site-verification" content="f-DmDzuLLeIu2IkZQKYFFJypwrLYTZUVYzEBAYubyTk" />
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#02299a">
 
 <style>
   :root {
@@ -778,5 +780,11 @@
     });
   })();
 </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+
 </body>
 </html>
